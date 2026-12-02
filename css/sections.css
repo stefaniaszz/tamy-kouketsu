@@ -115,23 +115,59 @@
 .contato__info ul li { opacity:.85; }
 
 /* ---------- Botao flutuante de WhatsApp ---------- */
+/* Fixo no canto inferior direito durante toda a rolagem: botao redondo verde + chamada pequena ao lado. */
 .whatsapp-flutuante {
-  position:fixed; right:1.25rem; bottom:1.25rem; z-index:90; width:58px; height:58px; display:grid; place-items:center;
-  border-radius:50%; background:var(--cor-dourado); color:var(--cor-cafe); box-shadow:0 8px 24px rgba(0,0,0,.3);
-  transition:var(--transicao);
+  position:fixed; right:1.1rem; bottom:calc(1.1rem + env(safe-area-inset-bottom, 0px)); z-index:90;
+  display:flex; align-items:center; gap:.65rem;
 }
-.whatsapp-flutuante:hover { transform:translateY(-3px) scale(1.05); background:var(--cor-offwhite); }
-.whatsapp-flutuante svg { width:26px; height:26px; }
+.whatsapp-flutuante__botao {
+  flex:none; width:54px; height:54px; display:grid; place-items:center; border-radius:50%;
+  background:#25D366; color:#fff; box-shadow:0 6px 18px rgba(0,0,0,.28), 0 0 0 2px rgba(197,164,109,.55);
+  transition:var(--transicao); touch-action:manipulation;
+}
+.whatsapp-flutuante__botao:hover { transform:translateY(-2px) scale(1.05); }
+.whatsapp-flutuante__logo { width:30px; height:30px; }
+/* Chamada: etiqueta marrom discreta com seta apontando para o botao; entra suave e pode ser fechada. */
+.whatsapp-flutuante__chamada {
+  position:relative; display:flex; align-items:center; background:var(--cor-cafe); color:var(--cor-offwhite);
+  border:1px solid var(--cor-dourado); border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.22);
+  opacity:0; visibility:hidden; transform:translateX(10px);
+  transition:opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+}
+.whatsapp-flutuante__chamada.visivel { opacity:1; visibility:visible; transform:none; transition-delay:0s; }
+.whatsapp-flutuante__chamada::after {   /* seta */
+  content:''; position:absolute; right:-5px; top:50%; width:8px; height:8px; margin-top:-4px;
+  background:var(--cor-cafe); border-top:1px solid var(--cor-dourado); border-right:1px solid var(--cor-dourado); transform:rotate(45deg);
+}
+.whatsapp-flutuante__texto { padding:.5rem .35rem .5rem .95rem; font-size:.8rem; letter-spacing:.05em; white-space:nowrap; touch-action:manipulation; }
+.whatsapp-flutuante__fechar {
+  display:grid; place-items:center; width:30px; height:30px; margin-right:.2rem; border-radius:50%; color:var(--cor-dourado); touch-action:manipulation;
+}
+.whatsapp-flutuante__fechar svg { width:13px; height:13px; }
+.whatsapp-flutuante__fechar:hover, .whatsapp-flutuante__texto:hover { color:var(--cor-dourado); }
+@media (max-width:480px) {
+  .whatsapp-flutuante { right:.8rem; gap:.5rem; }
+  .whatsapp-flutuante__botao { width:48px; height:48px; }
+  .whatsapp-flutuante__logo { width:27px; height:27px; }
+  .whatsapp-flutuante__texto { font-size:.72rem; letter-spacing:.03em; padding:.42rem .15rem .42rem .75rem; }
+  .whatsapp-flutuante__fechar { width:26px; height:26px; }
+}
 
 /* ---------- Formulario de agendamento ---------- */
 .agendamento { max-width:620px; margin:0 auto var(--espaco-md); display:grid; grid-template-columns:1fr 1fr; gap:1.1rem 1.25rem; }
 .agendamento label { display:flex; flex-direction:column; gap:.4rem; font-size:.75rem; letter-spacing:.16em; text-transform:uppercase; color:var(--cor-dourado); }
-.agendamento label:nth-of-type(1), .agendamento label:nth-of-type(3) { grid-column:span 1; }
 .agendamento input, .agendamento select {
   width:100%; padding:.85rem 1rem; font:inherit; font-size:1rem; letter-spacing:normal; text-transform:none;
   color:var(--cor-cafe); background:var(--cor-offwhite); border:1px solid var(--cor-dourado); border-radius:var(--raio);
 }
 .agendamento input:focus-visible, .agendamento select:focus-visible { outline:2px solid var(--cor-dourado); outline-offset:2px; }
+/* Aviso de alta procura: caixa delicada, fundo dourado bem suave e borda fina (fundo escuro da secao e do pop-up) */
+.agendamento__alerta {
+  grid-column:1 / -1; display:flex; gap:.7rem; align-items:flex-start; padding:.9rem 1.1rem; font-size:.92rem; line-height:1.5;
+  background:rgba(197,164,109,.12); border:1px solid var(--cor-dourado); border-radius:var(--raio);
+}
+.agendamento__alerta svg { flex:none; width:20px; height:20px; margin-top:.1rem; color:var(--cor-dourado); stroke-width:1.4; }
+.agendamento__alerta strong { display:block; font-family:var(--fonte-titulo); font-size:1.3rem; font-weight:500; color:var(--cor-dourado); line-height:1.2; margin-bottom:.15rem; }
 .agendamento__nota { grid-column:1 / -1; display:flex; gap:.6rem; align-items:flex-start; font-size:.88rem; opacity:.85; }
 .agendamento__nota svg { flex:none; width:18px; height:18px; margin-top:.2rem; color:var(--cor-dourado); }
 .agendamento__enviar { grid-column:1 / -1; }

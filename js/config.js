@@ -8,11 +8,11 @@ window.CONFIG = {
   whatsappNumero: '5548999633286',
 
   /* MENSAGEM DO WHATSAPP — montada com os dados que a cliente preenche no formulario
-     (nome, telefone, procedimento e data), para ela nao apagar nada na conversa.
-     Marcadores: {nome} {telefone} {servico} {data}
+     (so nome e procedimento; o horario e combinado depois pela Tamy), para ela nao apagar nada na conversa.
+     Marcadores: {nome} {servico}
      "\n" = quebra de linha; *texto* = negrito no WhatsApp; _texto_ = italico. */
   mensagens: {
-    formulario: 'Olá, Tamy! Vim pelo site e quero agendar.\n\n*Nome:* {nome}\n*Telefone:* {telefone}\n*Procedimento:* {servico}\n*Data desejada:* {data}\n\n_Sei que a disponibilidade será consultada antes da confirmação._',
+    formulario: 'Olá, Tamy! Estou solicitando um agendamento.\n\n*Nome:* {nome}\n*Procedimento:* {servico}',
   },
 
   instagramProfissional: { usuario: 'tamymaquiadora_',    url: 'https://www.instagram.com/tamymaquiadora_/' },

@@ -64,8 +64,8 @@ js/
   gallery.js          Portfólio: filtros, "Ver mais", lightbox, vídeo
   nav.js              Menu mobile
   animations.js       Animação ao rolar (IntersectionObserver)
-  whatsapp.js         Monta o link wa.me
-  agendamento.js      Formulário em pop-up e validação
+  whatsapp.js         Monta o link wa.me e controla a chamada do botão flutuante
+  agendamento.js      Formulário em pop-up (nome e procedimento) e validação
   contato.js          Preenche cidade, Instagram e pagamento
   icones.js           Ícones Lucide embutidos (sem CDN)
   main.js             Inicialização
@@ -90,7 +90,7 @@ originais/            Arquivos originais (fora do GitHub)
 6. **Depoimentos (`#depoimentos`)** — 4 prints de conversas de clientes (4 por linha no desktop; carrossel de um por vez no celular, até 480 px).
 7. **Localização (`#localizacao`)** — cidade, estúdio e aviso de que o endereço é enviado na confirmação do agendamento (sem endereço nem mapa na página).
 8. **Contato (`#contato`)** — formulário de agendamento, botão do Instagram, estúdio e formas de pagamento.
-9. **Rodapé** e **botão flutuante de WhatsApp**.
+9. **Rodapé** e **botão flutuante de WhatsApp** (botão redondo verde com a logo do WhatsApp e a chamada "Agende seu horário"; ver 5.7).
 
 ---
 
@@ -98,7 +98,7 @@ originais/            Arquivos originais (fora do GitHub)
 
 ### 5.1 `js/config.js`
 - `whatsappNumero`: formato `55` + DDD + número, só dígitos. Atual: `5548999633286`.
-- `mensagens.formulario`: texto automático enviado à Tamy. Marcadores: `{nome}`, `{telefone}`, `{servico}`, `{data}`. Use `*texto*` para negrito do WhatsApp.
+- `mensagens.formulario`: texto automático enviado à Tamy. Marcadores: `{nome}` e `{servico}` (telefone e data não são mais coletados). Use `*texto*` para negrito do WhatsApp.
 - `instagramProfissional`: `@tamymaquiadora_`. `instagramEstudio`: `@coworking_de_beleza`.
 - Endereço: não é exibido no site; é enviado na confirmação do agendamento, pelo WhatsApp.
 - `pagamento`: lista exibida no contato (Pix; débito e crédito com taxa fixa de R$ 5,00 à vista).
@@ -121,19 +121,26 @@ originais/            Arquivos originais (fora do GitHub)
 ### 5.5 `js/gallery.js`
 - `POR_VEZ_CELULAR` (hoje 6): quantas fotos aparecem por vez no celular antes do "Ver mais". No computador aparecem todas.
 
+### 5.7 Botão flutuante de WhatsApp (`index.html`, `css/sections.css`, `js/whatsapp.js`)
+- No fim do `index.html` (`#whatsapp-flutuante`): botão redondo verde (#25D366) com a logo oficial do WhatsApp em branco (SVG local, sem biblioteca) e, ao lado, a chamada "Agende seu horário" com um "x" para fechar. Fica fixo no canto inferior direito durante toda a rolagem (`position: fixed`, respeita a área segura do iPhone).
+- O botão e a chamada têm `data-whatsapp`: abrem a mesma janela de agendamento de antes (`js/agendamento.js`), que envia a mensagem para o número de `js/config.js` (`whatsappNumero`) pelo link `wa.me`. O número e a mensagem não mudaram.
+- A chamada aparece sozinha depois de cerca de 2,5 s, com entrada suave. O "x" fecha **só a chamada**: o botão continua visível. A escolha vale até fechar a aba (`sessionStorage`); em uma nova visita a chamada volta. Para mudar o atraso, edite o `2500` em `js/whatsapp.js`; para mudar o texto, edite `index.html`.
+- Tamanhos: botão de 54 px no computador e 48 px no celular (até 480 px), chamada compacta; as cores seguem a identidade do site (marrom e dourado) e o verde fica só no botão. Com "movimento reduzido" ativado no aparelho, a animação é desligada (`css/base.css`).
+- A logo é o símbolo do WhatsApp, marca registrada do WhatsApp/Meta: use-a só para indicar o contato pelo WhatsApp.
+
 ### 5.6 CSS
 - Cores e fontes: `css/variables.css`.
 - Tamanho da logo: `css/layout.css` (52 px base, 44 px no celular, 68 px no computador).
-- Os links de CSS no `index.html` têm `?v=3` (`sections.css`, `dados-servicos.js` e `depoimentos.js` já estão em `?v=4`). Ao fazer alterações de estilo depois de publicar, aumente o número (`?v=4`…) para forçar a atualização no navegador das clientes.
+- Os links de CSS no `index.html` têm `?v=3` (`dados-servicos.js` e `depoimentos.js` estão em `?v=4`; `sections.css` e `whatsapp.js`, em `?v=5`). Ao fazer alterações de estilo depois de publicar, aumente o número (`?v=4`…) para forçar a atualização no navegador das clientes.
 
 ---
 
 ## 6. Como funciona o agendamento
 
 1. A cliente clica em **Agendar** (cartão de serviço, botão do topo ou botão flutuante).
-2. Abre um **pop-up** com campos: nome, telefone (com máscara), procedimento e data desejada (não aceita data passada).
+2. Abre um **pop-up** com só dois campos: **nome** e **procedimento desejado** (a lista vem de `js/dados-servicos.js`). Não há escolha de data nem de horário: a Tamy combina o horário depois, conforme a agenda. O formulário traz o aviso de alta procura de final de ano e, abaixo do botão **Solicitar agendamento**, o texto sobre o contato para combinar o horário.
 3. Ao enviar, o site valida os campos. Se algo estiver vazio, bloqueia.
-4. Abre o WhatsApp da Tamy com a mensagem pronta, já informando que a disponibilidade será consultada antes da confirmação.
+4. Abre o WhatsApp da Tamy com a mensagem pronta: "Estou solicitando um agendamento", com o nome e o procedimento.
 
 Motivo do pop-up: a cliente não consegue apagar campos da mensagem, e a Tamy recebe tudo padronizado. O mesmo formulário também existe fixo na seção Contato.
 
@@ -165,13 +172,16 @@ Motivo do pop-up: a cliente não consegue apagar campos da mensagem, e a Tamy re
 
 **Preço do Design Personalizado e depoimentos em carrossel no celular (25/11):** (1) o preço de "Design Personalizado" (sobrancelhas) passou de R$ 40 para **R$ 50,00** em `js/dados-servicos.js`; o preço é lido só dali, então o card é o único lugar onde aparece (os demais serviços não mudaram). (2) Em telas de até 480 px os depoimentos viram um carrossel: um print por vez, com setas, bolinhas e arraste com o dedo (`js/depoimentos.js` cria os controles; estilos no fim do bloco de depoimentos em `css/sections.css`). Acima de 480 px a grade continua igual (os controles ficam escondidos). A navegação para na primeira e na última (sem loop), sem "elástico" nas pontas e com recolocação no print mais próximo se o navegador parar entre dois (mesma proteção do carrossel de Maquiagem Social); `touch-action: manipulation` evita o zoom por duplo toque. Nenhuma biblioteca nova; textos, imagens e ordem dos depoimentos não mudaram. Para o Safari do iPhone não usar arquivos antigos, `sections.css`, `dados-servicos.js` e `depoimentos.js` agora são chamados com `?v=4` no `index.html`.
 
+**Formulário de agendamento simplificado para o final de ano (02/12):** o formulário (na seção "Vamos agendar?" e no pop-up dos botões "Agendar") agora tem **só nome e procedimento desejado**; telefone e data/horário foram removidos, e a Tamy organiza os horários manualmente. Ganhou um **aviso de alta procura** no topo ("Poucos horários disponíveis! Devido à alta procura de final de ano, nossa agenda está com disponibilidade limitada. Garanta sua solicitação com antecedência!"), o botão passou a **"Solicitar agendamento"** e, abaixo dele, o texto: "Após o envio da solicitação, entraremos em contato para combinar o melhor horário, conforme disponibilidade da agenda." A mensagem do WhatsApp (`mensagens.formulario` em `js/config.js`) agora diz apenas "Olá, Tamy! Estou solicitando um agendamento." com *Nome* e *Procedimento*. A integração (número `5548999633286`, link `wa.me`, pop-up, procedimentos pré-selecionados pelos cartões de serviço) não mudou. Para tirar o aviso quando a alta procura passar, apague o bloco `agendamento__alerta` no `index.html`. Arquivos: `index.html`, `js/agendamento.js`, `js/config.js`, `css/sections.css` (`.agendamento__alerta`) e este documento; `sections.css`, `config.js` e `agendamento.js` passaram a `?v=6`. Testado em 390, 360 e 1366 px (campos, textos, validação, mensagem enviada, pop-up e botões que o abrem, console sem erros).
+
+**Botão flutuante de WhatsApp refeito (02/12):** o botão antigo (dourado, com um ícone genérico de mensagem) virou um botão **redondo verde e compacto com a logo oficial do WhatsApp em branco**, com uma chamada pequena ao lado ("Agende seu horário": etiqueta marrom com borda dourada, entrada suave e botão "x"). Fixo no canto inferior direito durante toda a rolagem; ao fechar a chamada o botão permanece. Botão e chamada abrem a janela de agendamento já existente, que envia para o WhatsApp configurado em `js/config.js` (número e mensagem inalterados). Arquivos: `index.html`, `css/sections.css` (bloco "Botão flutuante de WhatsApp"), `js/whatsapp.js` (chamada) e este documento; `sections.css` e `whatsapp.js` passaram a `?v=5`. Testado em 390, 360 e 1366 px (posição fixa, tamanho, cores, logo centralizada, chamada ao abrir/fechar, toque sem zoom, envio para `wa.me/5548999633286`, console sem erros). **Recuperação do projeto:** a pasta local `Desktop\tamy` estava desatualizada (commit `ccf145c`, 8 commits atrás); esta alteração foi feita em um clone novo do GitHub, `Desktop\tamy-github`, a partir do commit `9a7a5d5`.
 **Nova foto principal (24/11):** `assets/images/hero/hero.jpg` foi substituída pela fotografia enviada (1714×2576 px, retrato colorido, usada sem filtro nem retoque; os pixels são idênticos ao arquivo recebido). A foto anterior (preto e branco) continua no histórico do Git. Ajustes visuais em `css/sections.css`: a moldura em arco virou um retângulo vertical na proporção natural da foto (`aspect-ratio: 2 / 3`), com `border-radius` nos quatro cantos (`--raio-hero`, de 20 px no celular a 28 px no computador, aplicado também ao filete dourado de trás); largura máxima do computador de 440 para 400 px, para o retrato inteiro caber na primeira tela em 1366×768 (no celular continua `min(78%, 340px)`). Em `js/dados-imagens.js`: `object-position` `50% 30%` (a proporção da moldura é a da foto, então quase não há corte) e novo texto alternativo, já que o anterior descrevia um retrato em preto e branco. O `object-fit: cover` já era o padrão e foi mantido. Zoom leve de 10% na foto (`transform: scale(var(--zoom-hero, 1.1))`, centrado em 50% 40%, o `.midia` corta o excesso): para mudar, ajuste `--zoom-hero` em `css/sections.css` (1 = sem zoom). Títulos, textos, botões e cores não mudaram.
 
 **Pedidos extras atendidos:** valores com "a partir de"; fotos do catálogo no carrossel de cada serviço; vídeo sem som e com autoplay; mensagem automática com nome, telefone, procedimento e data; formulário em pop-up; foto do topo ("primeira foto") e da seção Sobre ("segunda foto"); depoimentos de teste (já substituídos pelos reais); "Ver mais" no portfólio do celular; logo maior no computador; alinhamento de Estúdio e Formas de pagamento no celular; originais organizados em `originais/`.
 
 **Testes automatizados (navegador headless):**
 - 7 resoluções (320, 375, 414, 768, 1024, 1366 e 1920 px): sem rolagem lateral e sem erros de JavaScript.
-- Formulário: vazio é bloqueado; preenchido gera o link `wa.me/5548999633286` com todos os dados.
+- Formulário: vazio é bloqueado; preenchido gera o link `wa.me/5548999633286` com a solicitação, o nome e o procedimento.
 - Âncoras internas sem link quebrado; 0 imagens quebradas; todas com `alt`; 1 `<h1>`.
 - Menu mobile abre, fecha ao clicar e rola até a seção.
 - Lightbox abre e navega pelo teclado; vídeo mudo, em loop e com autoplay.
